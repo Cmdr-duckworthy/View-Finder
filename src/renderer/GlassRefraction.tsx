@@ -1,10 +1,13 @@
 import { useEffect } from 'react'
+import { useViewFinderStore } from './state/store'
+import { startGlassLensLayer } from './map/GlassLensLayer'
 
 // Liquid-glass lens rim for the glass panels: the map bends inward along each
 // panel's rounded edge, like looking through the thick edge of a glass slab.
 // Only Chromium (Electron, Chrome, Edge, WebView2 on Windows) renders an SVG
 // filter inside backdrop-filter. Safari and Firefox can drop the whole
-// backdrop-filter when it holds a url(), so they keep the plain blur.
+// backdrop-filter when it holds a url(), so there the same rim is drawn in
+// the map's own WebGL instead (map/GlassLensLayer.ts) under the plain blur.
 // Each panel gets its own displacement map sized to it, because a lens rim
 // stretched to a different size would warp. The filter is static, so there
 // is no motion to switch off. global.css removes it under Reduce Transparency
@@ -185,10 +188,28 @@ function startLens(): () => void {
   }
 }
 
+// Matches global.css's solid-panel rule. Safari has no
+// prefers-reduced-transparency, so there only Increase Contrast reaches it.
+const SOLID_PANELS = '(prefers-reduced-transparency: reduce), (prefers-contrast: more)'
+
 export function GlassRefraction(): null {
+  const map = useViewFinderStore((s) => s.map)
+  const svg = supportsBackdropSvgFilter(navigator as BrandNavigator)
+
   useEffect(() => {
-    if (!supportsBackdropSvgFilter(navigator as BrandNavigator)) return
-    return startLens()
-  }, [])
+    if (svg) return startLens()
+  }, [svg])
+
+  useEffect(() => {
+    if (svg || !map) return
+    const solid = window.matchMedia(SOLID_PANELS)
+    return startGlassLensLayer(map, {
+      selector: GLASS_SELECTOR,
+      bezel: BEZEL,
+      shift: STRENGTH / 2,
+      isOn: (_el, style) => !solid.matches && parseBlur(style.getPropertyValue('--vf-blur-standard')) !== null
+    })
+  }, [svg, map])
+
   return null
 }

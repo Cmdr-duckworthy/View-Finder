@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { lensMap, parseBlur, supportsBackdropSvgFilter } from './GlassRefraction'
+import { deviceRect } from './map/GlassLensLayer'
 
 describe('supportsBackdropSvgFilter', () => {
   it('is on for Chromium browsers and Electron', () => {
@@ -46,5 +47,21 @@ describe('parseBlur', () => {
 
   it('is null when the theme has blur off', () => {
     expect(parseBlur(' none')).toBeNull()
+  })
+})
+
+describe('deviceRect', () => {
+  const canvas = { x: 0, y: 0, width: 400, height: 800 }
+
+  it('flips a panel into GL coordinates at 2x', () => {
+    expect(deviceRect({ x: 10, y: 20, width: 100, height: 50 }, canvas, 2, 800, 1600)).toEqual([20, 1460, 220, 1560])
+  })
+
+  it('clips a sheet hanging off the bottom', () => {
+    expect(deviceRect({ x: 0, y: 700, width: 400, height: 300 }, canvas, 1, 400, 800)).toEqual([0, 0, 400, 100])
+  })
+
+  it('is null for a panel off the map', () => {
+    expect(deviceRect({ x: 500, y: 0, width: 50, height: 50 }, canvas, 1, 400, 800)).toBeNull()
   })
 })
