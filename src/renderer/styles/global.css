@@ -47,9 +47,7 @@
   /* Glass/Blur */
   /* Light enough that roads and coastlines still read through the panel,
      like Apple Maps' own sheet, rather than just a colour tint. */
-  /* --vf-refract is empty unless GlassRefraction.tsx turns it on (Chromium). */
-  --vf-refract: ;
-  --vf-blur-standard: var(--vf-refract) blur(4px) saturate(150%);
+  --vf-blur-standard: blur(4px) saturate(150%);
   --vf-blur-light: blur(3px) saturate(140%);
 
   /* Shadow system — Apple's layered floating effects */
@@ -2067,9 +2065,11 @@ input[type='range'] {
   border-bottom: 1px solid var(--vf-divider);
 }
 
-/* Liquid-glass edge bending (GlassRefraction.tsx). */
-:root[data-vf-refract] {
-  --vf-refract: url(#vf-refract);
+/* Liquid-glass lens rim (GlassRefraction.tsx, Chromium only). The SVG
+   filter carries the theme's blur itself, because Chromium drops its
+   displacement map when url() is chained with blur(). */
+[data-vf-lens] {
+  --vf-blur: var(--vf-lens);
 }
 
 /* Reduced motion: respect user preference */
@@ -2086,7 +2086,8 @@ input[type='range'] {
    prefers-reduced-transparency (webkit.org/b/175497), so on an iPhone only
    Increase Contrast reaches this. */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  :root:root:root {
+  :root:root:root,
+  :root:root:root [data-vf-lens] {
     --vf-blur: none;
   }
 
