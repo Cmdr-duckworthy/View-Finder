@@ -6,6 +6,7 @@ import { GateLayer } from './map/GateLayer'
 import { LocationLayer } from './map/LocationLayer'
 import { RouteLayer } from './map/RouteLayer'
 import { Sidebar } from './panels/Sidebar'
+import { GlassRefraction } from './GlassRefraction'
 import { useViewpointsSync } from './hooks/useViewpoints'
 import { usePrivateLandSync } from './hooks/usePrivateLand'
 import { useGeolocation } from './hooks/useGeolocation'
@@ -56,6 +57,7 @@ export function App(): React.JSX.Element {
       <ViewpointLayer />
       <LocationLayer />
       <Sidebar />
+      <GlassRefraction />
     </div>
   )
 }

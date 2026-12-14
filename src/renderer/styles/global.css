@@ -47,7 +47,9 @@
   /* Glass/Blur */
   /* Light enough that roads and coastlines still read through the panel,
      like Apple Maps' own sheet, rather than just a colour tint. */
-  --vf-blur-standard: blur(4px) saturate(150%);
+  /* --vf-refract is empty unless GlassRefraction.tsx turns it on (Chromium). */
+  --vf-refract: ;
+  --vf-blur-standard: var(--vf-refract) blur(4px) saturate(150%);
   --vf-blur-light: blur(3px) saturate(140%);
 
   /* Shadow system — Apple's layered floating effects */
@@ -2063,6 +2065,11 @@ input[type='range'] {
 .saved-locations {
   padding: 10px 10px 4px;
   border-bottom: 1px solid var(--vf-divider);
+}
+
+/* Liquid-glass edge bending (GlassRefraction.tsx). */
+:root[data-vf-refract] {
+  --vf-refract: url(#vf-refract);
 }
 
 /* Reduced motion: respect user preference */
