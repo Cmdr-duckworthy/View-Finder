@@ -13,9 +13,9 @@ function jsonResponse(body: unknown): Response {
 // than also exercising viewpoint tiling.
 const bbox: BBox = { west: 0.05, south: 0.05, east: 0.1, north: 0.1 }
 
-// Every logical Overpass query races 2 endpoints in parallel (see
-// overpassClient.ts) - "one query" means 2 fetchImpl calls, not 1.
-const FETCH_CALLS_PER_QUERY = 2
+// Every logical Overpass query races 3 endpoints in parallel (see
+// overpassClient.ts) - "one query" means 3 fetchImpl calls, not 1.
+const FETCH_CALLS_PER_QUERY = 3
 
 describe('getExcludedLand', () => {
   it('fetches once and caches the result for a repeat call with the same (snapped) bbox', async () => {
