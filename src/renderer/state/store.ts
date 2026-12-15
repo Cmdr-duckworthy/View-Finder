@@ -3,6 +3,7 @@ import { create } from 'zustand'
 import type { Map as MapLibreMap } from 'maplibre-gl'
 import type { ExcludedLandArea, RouteResult, Viewpoint, ViewpointsProgress } from '@shared/ipcContract'
 import { loadTheme, saveTheme, type ThemeName } from '../themes'
+import { loadCameraProfile, saveCameraProfile, type CameraProfile } from '../utils/camera'
 
 export type ViewpointsStatus = 'idle' | 'zoomed-out' | 'loading' | 'error' | 'ready'
 export type RouteStatus = 'idle' | 'loading' | 'error' | 'ready'
@@ -115,6 +116,10 @@ interface ViewFinderStore {
 
   theme: ThemeName
   setTheme: (theme: ThemeName) => void
+
+  // Saved on this device only - see utils/camera.ts.
+  cameraProfile: CameraProfile
+  setCameraProfile: (profile: CameraProfile) => void
 
   // The one marker the user placed themselves (click on desktop, press and
   // hold on touch - see ViewpointLayer). A new drop replaces it.
@@ -316,6 +321,12 @@ export const useViewFinderStore = create<ViewFinderStore>((set) => ({
   setTheme: (theme) => {
     saveTheme(theme)
     set({ theme })
+  },
+
+  cameraProfile: loadCameraProfile(),
+  setCameraProfile: (cameraProfile) => {
+    saveCameraProfile(cameraProfile)
+    set({ cameraProfile })
   },
 
   droppedPin: null,

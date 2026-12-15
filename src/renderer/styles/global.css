@@ -2207,6 +2207,50 @@ input[type='range'] {
   color: var(--vf-text-secondary);
 }
 
+/* Camera profile, nested in the settings panel. The panel can now outgrow a
+   short phone sheet, so it scrolls. */
+.settings__panel {
+  max-height: min(70vh, 560px);
+  overflow-y: auto;
+}
+
+.settings__camera {
+  clear: both;
+  margin: 6px 0 0;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--vf-card-border);
+}
+
+.settings__field {
+  clear: both;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 8px;
+  font-size: 14px;
+  color: var(--vf-text-primary);
+}
+
+.settings__field :is(select, input) {
+  width: 8em;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid var(--vf-field-border);
+  border-radius: var(--vf-radius-sm);
+  background: var(--vf-field-bg);
+  color: var(--vf-text-primary);
+  font: inherit;
+  font-size: 16px; /* 16px stops iOS zooming into the field */
+}
+
+.settings__hint {
+  margin: 2px 8px 6px;
+  font-size: 12px;
+  color: var(--vf-text-secondary);
+}
+
 /* ============================================================================
    THEMES - Trail Guide and Night Summit. Apple is :root at the top.
    Specificity (0,2,0) beats the prefers-color-scheme :root overrides, so
