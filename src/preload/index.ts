@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import type { BBox, LatLng, ViewFinderApi, Viewpoint, ViewpointsProgress } from '@shared/ipcContract'
+import type { BBox, LatLng, ShotCamera, ShotSubject, ViewFinderApi, Viewpoint, ViewpointsProgress } from '@shared/ipcContract'
 import { IpcChannels } from '../main/ipc/channels'
 
 // ipcRenderer.invoke() is one-shot request/response - it can't also carry
@@ -33,6 +33,7 @@ const viewFinderAPI: ViewFinderApi = {
   getExcludedLand: (bbox: BBox) => ipcRenderer.invoke(IpcChannels.getExcludedLand, bbox),
   getGates: (bbox: BBox) => ipcRenderer.invoke(IpcChannels.getGates, bbox),
   getLandmarks: (bbox: BBox) => ipcRenderer.invoke(IpcChannels.getLandmarks, bbox),
+  findShots: (subject: ShotSubject, camera: ShotCamera) => ipcRenderer.invoke(IpcChannels.findShots, subject, camera),
   getRoute: (from: LatLng, to: LatLng) => ipcRenderer.invoke(IpcChannels.getRoute, from, to),
   searchPlaces: (query: string) => ipcRenderer.invoke(IpcChannels.searchPlaces, query)
 }

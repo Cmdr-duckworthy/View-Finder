@@ -39,23 +39,38 @@ export function SidebarFilters(): React.JSX.Element {
   const showLandmarks = useViewFinderStore((s) => s.showLandmarks)
   const toggleShowLandmarks = useViewFinderStore((s) => s.toggleShowLandmarks)
   const requestViewpointsRefresh = useViewFinderStore((s) => s.requestViewpointsRefresh)
+  const photographerMode = useViewFinderStore((s) => s.photographerMode)
+  const setPhotographerMode = useViewFinderStore((s) => s.setPhotographerMode)
 
   return (
     <div className="sidebar__filters">
+      <div className="sidebar__section-label">Looking for</div>
+      <div className="sidebar__chip-row" role="radiogroup" aria-label="Looking for">
+        <label className="sidebar__checkbox">
+          <input type="radio" name="vf-mode" checked={!photographerMode} onChange={() => setPhotographerMode(false)} />
+          <span>High ground</span>
+        </label>
+        <label className="sidebar__checkbox">
+          <input type="radio" name="vf-mode" checked={photographerMode} onChange={() => setPhotographerMode(true)} />
+          <span>Photo spots</span>
+        </label>
+      </div>
       <div className="sidebar__section-label">Filters</div>
-      <label className="sidebar__filter">
-        <span className="sidebar__filter-label">
-          Min elevation <span className="sidebar__filter-value">{filters.minElevationMeters} m</span>
-        </span>
-        <input
-          type="range"
-          min={0}
-          max={4000}
-          step={50}
-          value={filters.minElevationMeters}
-          onChange={(e) => setMinElevationMeters(Number(e.target.value))}
-        />
-      </label>
+      {!photographerMode && (
+        <label className="sidebar__filter">
+          <span className="sidebar__filter-label">
+            Min elevation <span className="sidebar__filter-value">{filters.minElevationMeters} m</span>
+          </span>
+          <input
+            type="range"
+            min={0}
+            max={4000}
+            step={50}
+            value={filters.minElevationMeters}
+            onChange={(e) => setMinElevationMeters(Number(e.target.value))}
+          />
+        </label>
+      )}
       <label className="sidebar__filter">
         <span className="sidebar__filter-label">
           Max distance to road <span className="sidebar__filter-value">{filters.maxDistanceToRoadMeters} m</span>
@@ -93,15 +108,17 @@ export function SidebarFilters(): React.JSX.Element {
           firing (see DEBOUNCE_MS in useViewpoints.ts) - this lets
           the search happen immediately on demand instead, without
           waiting or needing to nudge the map. */}
-      <button
-        type="button"
-        className="sidebar__search-button"
-        onClick={requestViewpointsRefresh}
-        disabled={status === 'loading'}
-      >
-        <RefreshIcon spinning={status === 'loading'} />
-        Search this area
-      </button>
+      {!photographerMode && (
+        <button
+          type="button"
+          className="sidebar__search-button"
+          onClick={requestViewpointsRefresh}
+          disabled={status === 'loading'}
+        >
+          <RefreshIcon spinning={status === 'loading'} />
+          Search this area
+        </button>
+      )}
       {map && (
         <OfflineSave
           label="Save this area for offline"

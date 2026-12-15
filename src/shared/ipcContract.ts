@@ -12,7 +12,33 @@ export interface BBox {
   north: number
 }
 
-export type ViewpointCategory = 'viewpoint' | 'peak' | 'alpine_hut' | 'computed_peak' | 'dropped_pin'
+export type ViewpointCategory = 'viewpoint' | 'peak' | 'alpine_hut' | 'computed_peak' | 'dropped_pin' | 'shot'
+
+// Mirrors core/osm/types.ts ShotInfo.
+export interface ShotInfo {
+  subjectName: string
+  subjectLat: number
+  subjectLng: number
+  bearingDeg: number
+  distanceMeters: number
+  visibleFraction: number
+}
+
+// What findShots needs about the subject and the camera.
+export interface ShotSubject {
+  id: string
+  name: string
+  lat: number
+  lng: number
+  heightMeters: number
+}
+
+export interface ShotCamera {
+  sensorWidthMm: number
+  sensorHeightMm: number
+  focalLengthMm: number
+  megapixels: number
+}
 
 export interface Viewpoint {
   id: string
@@ -27,6 +53,7 @@ export interface Viewpoint {
   // 'reported' only ever comes from the user's own correction (renderer
   // state/store.ts accessReports), never from core/.
   restricted?: 'private_land' | 'gated' | 'reported'
+  shot?: ShotInfo
 }
 
 // A closed ring of [lng, lat] pairs (first and last point equal) - a
@@ -129,6 +156,7 @@ export interface ViewFinderApi {
   getExcludedLand: (bbox: BBox) => Promise<ExcludedLandArea[]>
   getGates: (bbox: BBox) => Promise<Gate[]>
   getLandmarks: (bbox: BBox) => Promise<Landmark[]>
+  findShots: (subject: ShotSubject, camera: ShotCamera) => Promise<Viewpoint[]>
   getRoute: (from: LatLng, to: LatLng) => Promise<RouteResult>
   searchPlaces: (query: string) => Promise<PlaceResult[]>
 }

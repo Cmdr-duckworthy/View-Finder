@@ -12,10 +12,10 @@ export const THEMES: { id: ThemeName; label: string; description: string }[] = [
 ]
 
 export const CATEGORY_COLORS: Record<ThemeName, Record<ViewpointCategory, string>> = {
-  field: { viewpoint: '#2F6B5A', peak: '#B4462A', alpine_hut: '#6B5A2E', computed_peak: '#D9771E', dropped_pin: '#C7362F' },
-  apple: { viewpoint: '#007AFF', peak: '#C2543F', alpine_hut: '#34A853', computed_peak: '#E08A00', dropped_pin: '#FF3B30' },
-  trail: { viewpoint: '#2E4636', peak: '#9C3F28', alpine_hut: '#5B3A29', computed_peak: '#B8742A', dropped_pin: '#B23A48' },
-  night: { viewpoint: '#5CC8FF', peak: '#FF9F5A', alpine_hut: '#7BE0A6', computed_peak: '#B9A3FF', dropped_pin: '#FF6B8B' }
+  field: { viewpoint: '#2F6B5A', peak: '#B4462A', alpine_hut: '#6B5A2E', computed_peak: '#D9771E', dropped_pin: '#C7362F', shot: '#2D5D8A' },
+  apple: { viewpoint: '#007AFF', peak: '#C2543F', alpine_hut: '#34A853', computed_peak: '#E08A00', dropped_pin: '#FF3B30', shot: '#AF52DE' },
+  trail: { viewpoint: '#2E4636', peak: '#9C3F28', alpine_hut: '#5B3A29', computed_peak: '#B8742A', dropped_pin: '#B23A48', shot: '#3E6A7A' },
+  night: { viewpoint: '#5CC8FF', peak: '#FF9F5A', alpine_hut: '#7BE0A6', computed_peak: '#B9A3FF', dropped_pin: '#FF6B8B', shot: '#7FD4D4' }
 }
 
 // Landmark badges (photographer mode): structures vs landforms.

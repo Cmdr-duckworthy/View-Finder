@@ -17,7 +17,17 @@ import { markExcludedLand, markExcludedTenure, tenureCacheKey } from '../scoring
 import { buildGatedCheck } from '../scoring/gateReachability'
 import { queryTenureClass, type NswTenureClass } from '../landTenure/nswLandTenureClient'
 import { scoreCandidates } from '../scoring/coolSpotScore'
-import { isReachableByRoad } from '../scoring/roadReachability'
+import { distanceToNearestRoadMeters, isReachableByRoad } from '../scoring/roadReachability'
+import {
+  EYE_HEIGHT_M,
+  bearingDeg,
+  offsetPoint,
+  scoreShot,
+  shotDistanceRange,
+  visibleFraction,
+  type ShotCamera,
+  type ShotSubject
+} from '../scoring/shotFinder'
 import type { CacheStore } from '../cache/CacheStore'
 
 // OSM tags like tourism=viewpoint, road classes, and land-use boundaries
@@ -80,6 +90,7 @@ export interface CoolSpotOrchestrator {
   getExcludedLand: (bbox: BBox) => Promise<ExcludedLandArea[]>
   getGates: (bbox: BBox) => Promise<Gate[]>
   getLandmarks: (bbox: BBox) => Promise<Landmark[]>
+  findShots: (subject: ShotSubject & { id: string; name: string }, camera: ShotCamera) => Promise<Viewpoint[]>
 }
 
 // The full "cool spots to drive to" pipeline: tiled Overpass viewpoint
@@ -515,5 +526,94 @@ export function createCoolSpotOrchestrator(deps: CoolSpotOrchestratorDeps): Cool
     return landmarks
   }
 
-  return { getViewpoints, getExcludedLand, getGates, getLandmarks }
+  // Photographer mode: rings of candidate spots around the subject, each
+  // checked for line of sight over the terrain and for a road nearby.
+  async function findShots(subject: ShotSubject & { id: string; name: string }, camera: ShotCamera): Promise<Viewpoint[]> {
+    if (!terrainTileLoader) throw new Error('Finding shots needs on-device terrain, which this browser cannot decode')
+    currentRequest?.abort()
+    const request = new AbortController()
+    currentRequest = request
+
+    const range = shotDistanceRange(subject.heightMeters, camera)
+    const ringCount = 6
+    const candidates: { lat: number; lng: number; distance: number; bearing: number }[] = []
+    for (let r = 0; r < ringCount; r++) {
+      const distance = range.min * (range.max / range.min) ** (r / (ringCount - 1))
+      for (let b = 0; b < 360; b += 10) {
+        candidates.push({ ...offsetPoint(subject.lat, subject.lng, b, distance), distance, bearing: b })
+      }
+    }
+    const steps = 24
+    const points = [{ lat: subject.lat, lng: subject.lng }]
+    for (const c of candidates) {
+      points.push(c)
+      for (let i = 1; i < steps; i++) {
+        const t = i / steps
+        points.push({ lat: c.lat + (subject.lat - c.lat) * t, lng: c.lng + (subject.lng - c.lng) * t })
+      }
+    }
+    const radiusDeg = range.max / 111_000
+    const area: BBox = {
+      south: subject.lat - radiusDeg,
+      north: subject.lat + radiusDeg,
+      west: subject.lng - radiusDeg / Math.cos((subject.lat * Math.PI) / 180),
+      east: subject.lng + radiusDeg / Math.cos((subject.lat * Math.PI) / 180)
+    }
+    // DEM detail only goes so far (~30 m); z13 keeps short sight lines honest.
+    const zoom = Math.max(pickZoomForBBox(area), 13)
+    const [heights, roads] = await Promise.all([
+      sampleElevationsFromTiles(points, { zoom, loadTile: terrainTileLoader, signal: request.signal }),
+      getRoadNetwork(area).then((n) => n.roads).catch(() => [])
+    ])
+    const base = heights[0]?.elevationMeters
+    if (base == null) throw new Error('No terrain data for this landmark')
+
+    const scored: Viewpoint[] = []
+    candidates.forEach((c, i) => {
+      const at = 1 + i * steps
+      const ground = heights[at]?.elevationMeters
+      const between = heights.slice(at + 1, at + steps).map((h) => h.elevationMeters)
+      if (ground == null || between.some((h) => h == null)) return
+      const eye = ground + EYE_HEIGHT_M
+      const visible = visibleFraction(eye, between as number[], c.distance, base, base + subject.heightMeters)
+      if (visible < 0.5) return
+      const toRoad = distanceToNearestRoadMeters(c, roads)
+      if (!isReachableByRoad(toRoad)) return
+      const angle = (Math.atan2(base + subject.heightMeters / 2 - eye, c.distance) * 180) / Math.PI
+      scored.push({
+        id: `shot:${subject.id}:${c.bearing}:${Math.round(c.distance)}`,
+        lat: c.lat,
+        lng: c.lng,
+        category: 'shot',
+        name: `${c.distance >= 1000 ? `${(c.distance / 1000).toFixed(1)} km` : `${Math.round(c.distance / 10) * 10} m`} from ${subject.name}`,
+        elevationMeters: Math.round(ground),
+        tags: {},
+        score: scoreShot(visible, c.distance, range.ideal, range, angle),
+        distanceToRoadMeters: toRoad,
+        shot: {
+          subjectName: subject.name,
+          subjectLat: subject.lat,
+          subjectLng: subject.lng,
+          bearingDeg: bearingDeg(c, subject),
+          distanceMeters: Math.round(c.distance),
+          visibleFraction: visible
+        }
+      })
+    })
+    // Best first, then drop spots that repeat a better one's angle (within
+    // 25 degrees) at a similar distance - the list should offer choices.
+    scored.sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
+    const picked: Viewpoint[] = []
+    for (const s of scored) {
+      const similar = picked.some((p) => {
+        const dBearing = Math.abs((((p.shot!.bearingDeg - s.shot!.bearingDeg) % 360) + 540) % 360 - 180)
+        return dBearing < 25 && Math.abs(Math.log(p.shot!.distanceMeters / s.shot!.distanceMeters)) < 0.5
+      })
+      if (!similar) picked.push(s)
+      if (picked.length === 8) break
+    }
+    return picked
+  }
+
+  return { getViewpoints, getExcludedLand, getGates, getLandmarks, findShots }
 }

@@ -1,8 +1,8 @@
-import type { BBox, ViewFinderApi, ViewpointsProgress } from '@shared/ipcContract'
+import type { BBox, ShotCamera, ShotSubject, ViewFinderApi, Viewpoint, ViewpointsProgress } from '@shared/ipcContract'
 import { readStoredTier, storeTier } from './deviceCapability'
 import type { PipelineRequest, PipelineResponse } from './pipelineProtocol'
 
-type PipelineApi = Pick<ViewFinderApi, 'getViewpoints' | 'getExcludedLand' | 'getGates' | 'getLandmarks'>
+type PipelineApi = Pick<ViewFinderApi, 'getViewpoints' | 'getExcludedLand' | 'getGates' | 'getLandmarks' | 'findShots'>
 
 interface Pending {
   resolve: (value: unknown) => void
@@ -67,7 +67,16 @@ export function createPipelineClient(): PipelineApi | null {
     })
   }
 
+  function findShots(subject: ShotSubject, camera: ShotCamera): Promise<Viewpoint[]> {
+    const id = nextId++
+    return new Promise<Viewpoint[]>((resolve, reject) => {
+      pending.set(id, { resolve: resolve as (value: unknown) => void, reject })
+      send({ type: 'findShots', id, subject: { ...subject }, camera: { ...camera } })
+    })
+  }
+
   return {
+    findShots,
     getViewpoints: (bbox, onProgress) => call('getViewpoints', bbox, onProgress),
     getExcludedLand: (bbox) => call('getExcludedLand', bbox),
     getGates: (bbox) => call('getGates', bbox),

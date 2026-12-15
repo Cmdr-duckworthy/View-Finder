@@ -52,6 +52,8 @@ self.onmessage = async (event: MessageEvent<PipelineRequest>) => {
       result = await o.getViewpoints(message.bbox, (progress) => post({ type: 'progress', id, progress }))
     } else if (message.type === 'getExcludedLand') {
       result = await o.getExcludedLand(message.bbox)
+    } else if (message.type === 'findShots') {
+      result = await o.findShots(message.subject, message.camera)
     } else if (message.type === 'getLandmarks') {
       result = await o.getLandmarks(message.bbox)
     } else {

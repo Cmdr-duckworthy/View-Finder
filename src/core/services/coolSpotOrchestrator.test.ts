@@ -212,3 +212,34 @@ describe('getViewpoints computed peaks from on-device terrain tiles', () => {
     expect(result.some((vp) => vp.category === 'computed_peak')).toBe(true)
   })
 })
+
+describe('findShots', () => {
+  // Every pixel decodes to 100 m: r*256 + g - 32768 = 100.
+  const flatTile = async () => {
+    const data = new Uint8ClampedArray(256 * 256 * 4)
+    for (let i = 0; i < data.length; i += 4) data.set([128, 100, 0, 255], i)
+    return { width: 256, height: 256, data }
+  }
+  const camera = { sensorWidthMm: 36, sensorHeightMm: 24, focalLengthMm: 50, megapixels: 24 }
+  const tower = { id: 't', name: 'Tower', lat: -33.87, lng: 151.21, heightMeters: 100 }
+
+  it('returns distinct, fully visible spots around a tower on flat ground', async () => {
+    const fetchImpl = vi.fn().mockImplementation(async () => jsonResponse({ elements: [] }))
+    const orchestrator = createCoolSpotOrchestrator({ fetchImpl, cache: new MemoryCacheStore(), terrainTileLoader: flatTile })
+
+    const shots = await orchestrator.findShots(tower, camera)
+
+    expect(shots).toHaveLength(8)
+    expect(new Set(shots.map((s) => s.id)).size).toBe(8)
+    for (const s of shots) {
+      expect(s.category).toBe('shot')
+      expect(s.shot?.visibleFraction).toBeGreaterThan(0.95)
+      expect(s.elevationMeters).toBe(100)
+    }
+  })
+
+  it('refuses without on-device terrain', async () => {
+    const orchestrator = createCoolSpotOrchestrator({ fetchImpl: vi.fn(), cache: new MemoryCacheStore() })
+    await expect(orchestrator.findShots(tower, camera)).rejects.toThrow(/terrain/)
+  })
+})

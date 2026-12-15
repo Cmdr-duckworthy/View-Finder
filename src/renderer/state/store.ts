@@ -82,6 +82,13 @@ interface ViewFinderStore {
   // Notable structures and landforms in view - see map/LandmarkLayer.tsx.
   landmarks: Landmark[]
   setLandmarks: (landmarks: Landmark[]) => void
+
+  // Photographer mode: the spot list shows places to shoot shotTarget from
+  // (hooks/useShots.ts) instead of high ground for the view.
+  photographerMode: boolean
+  setPhotographerMode: (on: boolean) => void
+  shotTarget: Landmark | null
+  setShotTarget: (landmark: Landmark | null) => void
   showLandmarks: boolean
   toggleShowLandmarks: () => void
 
@@ -279,6 +286,20 @@ export const useViewFinderStore = create<ViewFinderStore>((set) => ({
 
   landmarks: [],
   setLandmarks: (landmarks) => set({ landmarks }),
+
+  photographerMode: false,
+  setPhotographerMode: (photographerMode) =>
+    set((s) => ({
+      photographerMode,
+      shotTarget: null,
+      // Clear the other mode's results; high ground refetches via the nonce.
+      viewpoints: [],
+      viewpointsStatus: 'idle',
+      viewpointsError: null,
+      viewpointsRefreshNonce: photographerMode ? s.viewpointsRefreshNonce : s.viewpointsRefreshNonce + 1
+    })),
+  shotTarget: null,
+  setShotTarget: (shotTarget) => set({ shotTarget, photographerMode: true }),
   showLandmarks: true,
   toggleShowLandmarks: () => set((s) => ({ showLandmarks: !s.showLandmarks })),
 

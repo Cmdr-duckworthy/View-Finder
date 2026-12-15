@@ -1,4 +1,4 @@
-import type { BBox, ViewpointsProgress } from '@shared/ipcContract'
+import type { BBox, ShotCamera, ShotSubject, ViewpointsProgress } from '@shared/ipcContract'
 import type { DeviceTier } from './deviceCapability'
 
 export type PipelineRequest =
@@ -7,6 +7,7 @@ export type PipelineRequest =
   | { type: 'getExcludedLand'; id: number; bbox: BBox }
   | { type: 'getGates'; id: number; bbox: BBox }
   | { type: 'getLandmarks'; id: number; bbox: BBox }
+  | { type: 'findShots'; id: number; subject: ShotSubject; camera: ShotCamera }
 
 export type PipelineResponse =
   | { type: 'tier'; tier: DeviceTier }

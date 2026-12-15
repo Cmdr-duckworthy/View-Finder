@@ -189,6 +189,15 @@ function accessHtml(vp: Viewpoint): string {
   return `<div class="vf-popup__access">${note ? `<span class="vf-popup__note">${note}</span> ` : ''}<button type="button" class="${ACCESS_BUTTON_CLASS}" data-report="${action}">${label}</button></div>`
 }
 
+const COMPASS = ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest']
+export const compassName = (deg: number): string => COMPASS[Math.round(deg / 45) % 8]
+
+function shotHtml(vp: Viewpoint): string {
+  if (!vp.shot) return ''
+  const s = vp.shot
+  return `<div class="vf-popup__elevation">Face ${compassName(s.bearingDeg)} (${Math.round(s.bearingDeg)}°) toward ${escapeHtml(s.subjectName)} · ${Math.round(s.visibleFraction * 100)}% in view</div>`
+}
+
 function buildPopupHtml(vp: Viewpoint, saved: boolean): string {
   const dropped = vp.category === 'dropped_pin'
   const elevationLine =
@@ -197,7 +206,7 @@ function buildPopupHtml(vp: Viewpoint, saved: boolean): string {
     vp.category === 'computed_peak'
       ? '<div class="vf-popup__note">Estimated from elevation data, not confirmed on OpenStreetMap.</div>'
       : ''
-  return `<div class="vf-popup__title">${vp.name ? escapeHtml(vp.name) : CATEGORY_LABEL[vp.category]}</div><div class="vf-popup__category">${dropped ? formatCoordinates(vp) : CATEGORY_LABEL[vp.category]}</div>${elevationLine}${estimateNote}${accessHtml(vp)}<div class="${CONDITIONS_CLASS}" aria-live="polite">Checking conditions…</div><div class="vf-popup__actions"><button type="button" class="${DIRECTIONS_BUTTON_CLASS}">Directions</button>${openInHtml(vp)}<button type="button" class="${SAVE_BUTTON_CLASS}" aria-pressed="${saved}">${saveLabel(saved)}</button>${dropped ? `<button type="button" class="${REMOVE_BUTTON_CLASS}">Remove</button>` : ''}</div>`
+  return `<div class="vf-popup__title">${vp.name ? escapeHtml(vp.name) : CATEGORY_LABEL[vp.category]}</div><div class="vf-popup__category">${dropped ? formatCoordinates(vp) : CATEGORY_LABEL[vp.category]}</div>${elevationLine}${shotHtml(vp)}${estimateNote}${accessHtml(vp)}<div class="${CONDITIONS_CLASS}" aria-live="polite">Checking conditions…</div><div class="vf-popup__actions"><button type="button" class="${DIRECTIONS_BUTTON_CLASS}">Directions</button>${openInHtml(vp)}<button type="button" class="${SAVE_BUTTON_CLASS}" aria-pressed="${saved}">${saveLabel(saved)}</button>${dropped ? `<button type="button" class="${REMOVE_BUTTON_CLASS}">Remove</button>` : ''}</div>`
 }
 
 export function ViewpointLayer(): null {

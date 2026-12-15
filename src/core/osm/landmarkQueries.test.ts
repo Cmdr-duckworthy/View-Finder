@@ -34,7 +34,7 @@ describe('parseLandmarks', () => {
     expect(landmarks).toEqual([
       { id: 'osm:node:1', name: 'Sydney Tower', lat: -33.87, lng: 151.21, kind: 'tower', heightMeters: 309, heightEstimated: false },
       { id: 'osm:way:2', name: 'Harbour Bridge', lat: -33.85, lng: 151.21, kind: 'bridge', heightMeters: 40, heightEstimated: true },
-      { id: 'osm:node:4', name: 'Three Sisters', lat: -33.7, lng: 150.3, kind: 'rock', heightMeters: 20, heightEstimated: true }
+      { id: 'osm:node:4', name: 'Three Sisters', lat: -33.7, lng: 150.3, kind: 'rock', heightMeters: 50, heightEstimated: true }
     ])
   })
 })

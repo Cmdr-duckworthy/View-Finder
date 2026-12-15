@@ -80,6 +80,11 @@ export function SidebarResults(): React.JSX.Element {
   const showOsmViewpoints = useViewFinderStore((s) => s.showOsmViewpoints)
   const showComputedPeaks = useViewFinderStore((s) => s.showComputedPeaks)
   const requestViewpointsRefresh = useViewFinderStore((s) => s.requestViewpointsRefresh)
+  const photographerMode = useViewFinderStore((s) => s.photographerMode)
+  const shotTarget = useViewFinderStore((s) => s.shotTarget)
+  const setShotTarget = useViewFinderStore((s) => s.setShotTarget)
+  // A fresh object re-runs useShots for the same landmark.
+  const retry = photographerMode && shotTarget ? () => setShotTarget({ ...shotTarget }) : requestViewpointsRefresh
 
   const [showLoading, setShowLoading] = useState(false)
 
@@ -95,9 +100,16 @@ export function SidebarResults(): React.JSX.Element {
   const filtered = useMemo(
     () =>
       viewpoints.filter((vp) =>
-        passesFilters(vp, filters.minElevationMeters, filters.maxDistanceToRoadMeters, showOsmViewpoints, showComputedPeaks)
+        // Min elevation is a high-ground filter; photo spots ignore it.
+        passesFilters(
+          vp,
+          photographerMode ? 0 : filters.minElevationMeters,
+          filters.maxDistanceToRoadMeters,
+          showOsmViewpoints,
+          showComputedPeaks
+        )
       ),
-    [viewpoints, filters, showOsmViewpoints, showComputedPeaks]
+    [viewpoints, filters, showOsmViewpoints, showComputedPeaks, photographerMode]
   )
   // On private land or behind a locked gate - listed separately, and only
   // while the Private land toggle is on.
@@ -116,7 +128,11 @@ export function SidebarResults(): React.JSX.Element {
     <div className="sidebar__body">
       {status === 'zoomed-out' && <div className="sidebar__status">Zoom in to see viewpoints and peaks</div>}
 
-      {status === 'idle' && <div className="sidebar__status">Pan the map to find scenic spots</div>}
+      {status === 'idle' && (
+        <div className="sidebar__status">
+          {photographerMode ? 'Tap a landmark badge on the map, then Find photo spots' : 'Pan the map to find scenic spots'}
+        </div>
+      )}
 
       {status === 'loading' && showLoading && (
         <div className="sidebar__status sidebar__status--loading">
@@ -124,7 +140,9 @@ export function SidebarResults(): React.JSX.Element {
             ? `Searching${progress.tilesTotal > 1 ? ` (${progress.tilesCompleted}/${progress.tilesTotal} areas)` : ''}${
                 progress.viewpointsFound > 0 ? ` — found ${progress.viewpointsFound} so far` : ''
               }…`
-            : 'Loading viewpoints…'}
+            : photographerMode && shotTarget
+              ? `Finding photo spots for ${shotTarget.name}…`
+              : 'Loading viewpoints…'}
           {/* A determinate fill only makes sense once there's more
               than one tile to actually track progress across - a
               single-tile fetch (the common case) falls back to the
@@ -156,14 +174,35 @@ export function SidebarResults(): React.JSX.Element {
 
       {status === 'error' && (
         <div className="sidebar__status sidebar__status--error" title={error ?? undefined}>
-          {friendlyMessage(error ?? '', progress?.tilesTotal ?? null)}
-          <button type="button" className="sidebar__retry" onClick={requestViewpointsRefresh}>
+          {photographerMode
+            ? `Couldn't find photo spots: ${error ?? 'unknown error'}`
+            : friendlyMessage(error ?? '', progress?.tilesTotal ?? null)}
+          <button type="button" className="sidebar__retry" onClick={retry}>
             Try again
           </button>
         </div>
       )}
 
-      {status === 'ready' && (
+      {status === 'ready' && photographerMode && shotTarget && (
+        <>
+          <div className="sidebar__count">
+            {open.length} photo spot{open.length === 1 ? '' : 's'}
+            <span className="sidebar__count-meta">for {shotTarget.name}</span>
+          </div>
+          <div className="sidebar__rows">
+            {open.length === 0 && (
+              <div className="sidebar__empty">
+                No spot near a road has a clear view of {shotTarget.name} within 5 km. A wider lens or another landmark may work.
+              </div>
+            )}
+            {open.map((vp) => (
+              <SpotRow key={vp.id} spot={vp} />
+            ))}
+          </div>
+        </>
+      )}
+
+      {status === 'ready' && !photographerMode && (
         <>
           <div className="sidebar__count">
             {open.length} spot{open.length === 1 ? '' : 's'}

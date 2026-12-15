@@ -1,4 +1,15 @@
-export type ViewpointCategory = 'viewpoint' | 'peak' | 'alpine_hut' | 'computed_peak'
+export type ViewpointCategory = 'viewpoint' | 'peak' | 'alpine_hut' | 'computed_peak' | 'shot'
+
+// Photographer mode result - see core/scoring/shotFinder.ts.
+export interface ShotInfo {
+  subjectName: string
+  subjectLat: number
+  subjectLng: number
+  // From the spot toward the subject.
+  bearingDeg: number
+  distanceMeters: number
+  visibleFraction: number
+}
 
 export interface Viewpoint {
   id: string
@@ -18,4 +29,5 @@ export interface Viewpoint {
   // "Private land": on farmland/private land, or behind a locked/private
   // gate (core/scoring/gateReachability.ts).
   restricted?: 'private_land' | 'gated'
+  shot?: ShotInfo
 }
