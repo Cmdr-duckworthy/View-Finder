@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { create } from 'zustand'
 import type { Map as MapLibreMap } from 'maplibre-gl'
-import type { ExcludedLandArea, RouteResult, Viewpoint, ViewpointsProgress } from '@shared/ipcContract'
+import type { ExcludedLandArea, Landmark, RouteResult, Viewpoint, ViewpointsProgress } from '@shared/ipcContract'
 import { loadTheme, saveTheme, type ThemeName } from '../themes'
 import { loadCameraProfile, saveCameraProfile, type CameraProfile } from '../utils/camera'
 
@@ -78,6 +78,12 @@ interface ViewFinderStore {
   toggleShowOsmViewpoints: () => void
   showComputedPeaks: boolean
   toggleShowComputedPeaks: () => void
+
+  // Notable structures and landforms in view - see map/LandmarkLayer.tsx.
+  landmarks: Landmark[]
+  setLandmarks: (landmarks: Landmark[]) => void
+  showLandmarks: boolean
+  toggleShowLandmarks: () => void
 
   locationTracking: boolean
   toggleLocationTracking: () => void
@@ -270,6 +276,11 @@ export const useViewFinderStore = create<ViewFinderStore>((set) => ({
   toggleShowOsmViewpoints: () => set((s) => ({ showOsmViewpoints: !s.showOsmViewpoints })),
   showComputedPeaks: true,
   toggleShowComputedPeaks: () => set((s) => ({ showComputedPeaks: !s.showComputedPeaks })),
+
+  landmarks: [],
+  setLandmarks: (landmarks) => set({ landmarks }),
+  showLandmarks: true,
+  toggleShowLandmarks: () => set((s) => ({ showLandmarks: !s.showLandmarks })),
 
   // A restored drive needs the live location, same as requestRoute.
   locationTracking: restoredDrive !== null,

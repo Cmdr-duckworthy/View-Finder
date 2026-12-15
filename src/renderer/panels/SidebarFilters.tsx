@@ -36,6 +36,8 @@ export function SidebarFilters(): React.JSX.Element {
   const toggleShowOsmViewpoints = useViewFinderStore((s) => s.toggleShowOsmViewpoints)
   const showComputedPeaks = useViewFinderStore((s) => s.showComputedPeaks)
   const toggleShowComputedPeaks = useViewFinderStore((s) => s.toggleShowComputedPeaks)
+  const showLandmarks = useViewFinderStore((s) => s.showLandmarks)
+  const toggleShowLandmarks = useViewFinderStore((s) => s.toggleShowLandmarks)
   const requestViewpointsRefresh = useViewFinderStore((s) => s.requestViewpointsRefresh)
 
   return (
@@ -76,6 +78,10 @@ export function SidebarFilters(): React.JSX.Element {
         <label className="sidebar__checkbox">
           <input type="checkbox" checked={showComputedPeaks} onChange={toggleShowComputedPeaks} />
           <span>Estimated peaks</span>
+        </label>
+        <label className="sidebar__checkbox">
+          <input type="checkbox" checked={showLandmarks} onChange={toggleShowLandmarks} />
+          <span>Landmarks</span>
         </label>
         <label className="sidebar__checkbox">
           <input type="checkbox" checked={showPrivateLand} onChange={togglePrivateLand} />

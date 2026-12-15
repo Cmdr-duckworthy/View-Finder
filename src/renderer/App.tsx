@@ -3,6 +3,7 @@ import { MapView } from './map/MapView'
 import { ViewpointLayer } from './map/ViewpointLayer'
 import { PrivateLandLayer } from './map/PrivateLandLayer'
 import { GateLayer } from './map/GateLayer'
+import { LandmarkLayer } from './map/LandmarkLayer'
 import { LocationLayer } from './map/LocationLayer'
 import { RouteLayer } from './map/RouteLayer'
 import { Sidebar } from './panels/Sidebar'
@@ -54,6 +55,7 @@ export function App(): React.JSX.Element {
           order. */}
       <RouteLayer />
       <GateLayer />
+      <LandmarkLayer />
       <ViewpointLayer />
       <LocationLayer />
       <Sidebar />

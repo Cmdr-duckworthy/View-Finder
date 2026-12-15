@@ -8,6 +8,7 @@ export const IpcChannels = {
   viewpointsProgress: 'coolspot:viewpoints-progress',
   getExcludedLand: 'coolspot:get-excluded-land',
   getGates: 'coolspot:get-gates',
+  getLandmarks: 'coolspot:get-landmarks',
   getRoute: 'route:get-route',
   searchPlaces: 'place:search'
 } as const

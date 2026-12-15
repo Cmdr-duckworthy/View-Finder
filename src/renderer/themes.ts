@@ -18,6 +18,14 @@ export const CATEGORY_COLORS: Record<ThemeName, Record<ViewpointCategory, string
   night: { viewpoint: '#5CC8FF', peak: '#FF9F5A', alpine_hut: '#7BE0A6', computed_peak: '#B9A3FF', dropped_pin: '#FF6B8B' }
 }
 
+// Landmark badges (photographer mode): structures vs landforms.
+export const LANDMARK_COLORS: Record<ThemeName, { structure: string; landform: string }> = {
+  field: { structure: '#3D4F7A', landform: '#7A5233' },
+  apple: { structure: '#5856D6', landform: '#A2845E' },
+  trail: { structure: '#34495E', landform: '#7A5233' },
+  night: { structure: '#8FA8FF', landform: '#E0B98A' }
+}
+
 export const ROUTE_COLORS: Record<ThemeName, { line: string; casing: string }> = {
   field: { line: '#D9531E', casing: '#FFFFFF' },
   apple: { line: '#007AFF', casing: '#FFFFFF' },

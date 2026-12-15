@@ -6,6 +6,7 @@ export type PipelineRequest =
   | { type: 'getViewpoints'; id: number; bbox: BBox }
   | { type: 'getExcludedLand'; id: number; bbox: BBox }
   | { type: 'getGates'; id: number; bbox: BBox }
+  | { type: 'getLandmarks'; id: number; bbox: BBox }
 
 export type PipelineResponse =
   | { type: 'tier'; tier: DeviceTier }

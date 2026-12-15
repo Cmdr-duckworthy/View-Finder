@@ -5,6 +5,7 @@ import { buildViewpointQuery, parseViewpoints } from '../osm/viewpointQueries'
 import { buildRoadQuery, parseGates, parseRoads } from '../osm/roadQueries'
 import type { Gate, RoadSegment } from '../osm/roadQueries'
 import { buildLandUseQuery, parseExcludedLandAreas } from '../osm/landUseQueries'
+import { buildLandmarkQuery, parseLandmarks, type Landmark } from '../osm/landmarkQueries'
 import type { ExcludedLandArea } from '../osm/landUseQueries'
 import type { Viewpoint } from '../osm/types'
 import { queryElevations } from '../elevation/elevationClient'
@@ -78,6 +79,7 @@ export interface CoolSpotOrchestrator {
   getViewpoints: (bbox: BBox, onProgress?: ViewpointsProgressCallback) => Promise<Viewpoint[]>
   getExcludedLand: (bbox: BBox) => Promise<ExcludedLandArea[]>
   getGates: (bbox: BBox) => Promise<Gate[]>
+  getLandmarks: (bbox: BBox) => Promise<Landmark[]>
 }
 
 // The full "cool spots to drive to" pipeline: tiled Overpass viewpoint
@@ -502,5 +504,16 @@ export function createCoolSpotOrchestrator(deps: CoolSpotOrchestratorDeps): Cool
     return (await getRoadNetwork(bbox)).gates
   }
 
-  return { getViewpoints, getExcludedLand, getGates }
+  // Photographer mode's pins: one query per snapped area, cached like roads.
+  async function getLandmarks(bbox: BBox): Promise<Landmark[]> {
+    const snapped = snapBBoxToGrid(bbox)
+    const key = bboxKey('landmarks', snapped)
+    const cached = await cache.get<Landmark[]>(key)
+    if (cached) return cached
+    const landmarks = parseLandmarks(await queryOverpass(buildLandmarkQuery(snapped), { fetchImpl }))
+    await cache.set(key, landmarks, OSM_CACHE_TTL_MS)
+    return landmarks
+  }
+
+  return { getViewpoints, getExcludedLand, getGates, getLandmarks }
 }
