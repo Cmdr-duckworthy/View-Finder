@@ -1357,7 +1357,7 @@ input[type='range'] {
   cursor: pointer;
 }
 
-.sidebar__checkbox input[type='checkbox'] {
+.sidebar__checkbox input:is([type='checkbox'], [type='radio']) {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -1627,6 +1627,10 @@ input[type='range'] {
 
 .sidebar__badge[data-category='dropped_pin'] {
   --vf-badge-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill-rule='evenodd' d='M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z'/></svg>");
+}
+
+.sidebar__badge[data-category='shot'] {
+  --vf-badge-icon: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill-rule='evenodd' d='M4 7h3.5L9 5h6l1.5 2H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zm8 3a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z'/></svg>");
 }
 
 .sidebar__row-text {

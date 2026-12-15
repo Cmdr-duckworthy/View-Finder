@@ -13,6 +13,7 @@ import { usePrivateLandSync } from './hooks/usePrivateLand'
 import { useGeolocation } from './hooks/useGeolocation'
 import { useRoute } from './hooks/useRoute'
 import { useOfflineDrive } from './hooks/useOfflineDrive'
+import { useShots } from './hooks/useShots'
 import { useViewFinderStore } from './state/store'
 import { applyThemeToDocument } from './themes'
 import './styles/global.css'
@@ -26,6 +27,7 @@ export function App(): React.JSX.Element {
   useGeolocation()
   useRoute()
   useOfflineDrive()
+  useShots()
 
   useEffect(() => applyThemeToDocument(theme), [theme])
 

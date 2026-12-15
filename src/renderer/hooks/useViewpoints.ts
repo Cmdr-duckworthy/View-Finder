@@ -60,13 +60,17 @@ export function useViewpointsSync(map: MapLibreMap | null): void {
       if (!currentMap) return
 
       const requestId = ++latestRequestIdRef.current
-      const isStale = (): boolean => latestRequestIdRef.current !== requestId
+      const isStale = (): boolean =>
+        latestRequestIdRef.current !== requestId || useViewFinderStore.getState().photographerMode
 
       // Wrapped in try/catch because a *synchronous* throw here (e.g. if
       // window.viewFinderAPI is somehow missing) would otherwise happen
       // outside the promise chain below - the .catch() wouldn't see it,
       // and setLoading() having already run would leave the UI stuck on
       // "Loading..." forever with no visible error at all.
+      // Photographer mode fills the list itself (hooks/useShots.ts).
+      if (useViewFinderStore.getState().photographerMode) return
+
       try {
         if (currentMap.getZoom() < MIN_ZOOM_FOR_VIEWPOINTS) {
           setZoomedOut()

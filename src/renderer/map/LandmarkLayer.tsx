@@ -90,7 +90,7 @@ function toFeatureCollection(landmarks: Landmark[]): GeoJSON.FeatureCollection {
 
 export function landmarkPopupHtml(l: Landmark): string {
   const height = `${l.heightEstimated ? 'About ' : ''}${Math.round(l.heightMeters)} m ${LANDFORMS.has(l.kind) ? 'high' : 'tall'}${l.heightEstimated ? ' (estimated)' : ''}`
-  return `<div class="vf-popup__title">${escapeHtml(l.name)}</div><div class="vf-popup__category">${LANDMARK_LABEL[l.kind]}</div><div class="vf-popup__elevation">${height}</div>`
+  return `<div class="vf-popup__title">${escapeHtml(l.name)}</div><div class="vf-popup__category">${LANDMARK_LABEL[l.kind]}</div><div class="vf-popup__elevation">${height}</div><div class="vf-popup__actions"><button type="button" class="vf-popup__directions vf-popup__find-shots">Find photo spots</button></div>`
 }
 
 // Notable structures and landforms in view (core/osm/landmarkQueries.ts),
@@ -128,7 +128,15 @@ export function LandmarkLayer(): null {
       const landmark = useViewFinderStore.getState().landmarks.find((l) => l.id === id)
       if (!landmark) return
       e.originalEvent.stopPropagation()
-      new Popup({ className: 'vf-popup', offset: 14 }).setLngLat([landmark.lng, landmark.lat]).setHTML(landmarkPopupHtml(landmark)).addTo(map)
+      const popup = new Popup({ className: 'vf-popup', offset: 14 })
+        .setLngLat([landmark.lng, landmark.lat])
+        .setHTML(landmarkPopupHtml(landmark))
+        .addTo(map)
+      popup.getElement().querySelector('.vf-popup__find-shots')?.addEventListener('click', () => {
+        useViewFinderStore.getState().setShotTarget(landmark)
+        useViewFinderStore.getState().setSidebarOpen(true)
+        popup.remove()
+      })
     }
     const setCursor = (cursor: string) => () => {
       map.getCanvas().style.cursor = cursor

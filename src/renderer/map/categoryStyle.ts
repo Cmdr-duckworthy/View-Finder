@@ -5,7 +5,8 @@ export const CATEGORY_LABEL: Record<Viewpoint['category'], string> = {
   peak: 'Peak',
   alpine_hut: 'Alpine hut',
   computed_peak: 'Possible peak (estimated)',
-  dropped_pin: 'Dropped pin'
+  dropped_pin: 'Dropped pin',
+  shot: 'Photo spot'
 }
 
 export function formatCoordinates(spot: { lat: number; lng: number }): string {

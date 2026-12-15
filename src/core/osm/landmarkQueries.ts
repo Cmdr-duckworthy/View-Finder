@@ -42,8 +42,8 @@ const TYPICAL_HEIGHT_M: Record<LandmarkKind, number> = {
   building: 40,
   attraction: 20,
   volcano: 300,
-  cliff: 50,
-  rock: 20,
+  cliff: 80,
+  rock: 50,
   arch: 15,
   waterfall: 30,
   gorge: 80

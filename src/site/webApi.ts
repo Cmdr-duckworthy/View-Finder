@@ -49,6 +49,7 @@ export const webApi: ViewFinderApi = {
   getExcludedLand: pipeline.getExcludedLand,
   getGates: pipeline.getGates,
   getLandmarks: pipeline.getLandmarks,
+  findShots: pipeline.findShots,
   getRoute: async (from: LatLng, to: LatLng) => {
     currentRouteRequest?.abort()
     const request = new AbortController()

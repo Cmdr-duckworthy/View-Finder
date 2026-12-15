@@ -9,6 +9,7 @@ export const IpcChannels = {
   getExcludedLand: 'coolspot:get-excluded-land',
   getGates: 'coolspot:get-gates',
   getLandmarks: 'coolspot:get-landmarks',
+  findShots: 'coolspot:find-shots',
   getRoute: 'route:get-route',
   searchPlaces: 'place:search'
 } as const
