@@ -12,11 +12,13 @@ import {
   applyTrailMapTweaks,
   boostRoadContrast,
   restoreBasePaint,
+  set3dView,
   syncUnpavedRoadColor,
   setSatelliteVisible
 } from './mapStyle'
 import { LocateControl } from './LocateControl'
 import { SatelliteControl } from './SatelliteControl'
+import { View3dControl } from './View3dControl'
 import { useViewFinderStore } from '../state/store'
 
 // maplibre-gl's own worker-URL auto-detection (its web_worker.ts) only
@@ -52,6 +54,7 @@ export function MapView(): React.JSX.Element {
   const mapRef = useRef<MapLibreMap | null>(null)
   const setMap = useViewFinderStore((s) => s.setMap)
   const satelliteView = useViewFinderStore((s) => s.satelliteView)
+  const view3d = useViewFinderStore((s) => s.view3d)
   const theme = useViewFinderStore((s) => s.theme)
 
   useEffect(() => {
@@ -77,6 +80,7 @@ export function MapView(): React.JSX.Element {
     // was true the moment the map was created.
     map.addControl(new NavigationControl({ showCompass: false }), 'bottom-right')
     map.addControl(new SatelliteControl(), 'bottom-right')
+    map.addControl(new View3dControl(), 'bottom-right')
     map.addControl(new LocateControl(), 'bottom-right')
 
     const applyBaseStyleTweaks = (): void => applyThemeToMap(map)
@@ -164,6 +168,15 @@ export function MapView(): React.JSX.Element {
     if (!map) return
     setSatelliteVisible(map, satelliteView)
   }, [satelliteView])
+
+  // Skips the first run so a fresh map isn't eased to pitch 0 for nothing.
+  const view3dApplied = useRef(false)
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || (!view3d && !view3dApplied.current)) return
+    view3dApplied.current = true
+    set3dView(map, view3d)
+  }, [view3d])
 
   return <div ref={containerRef} className="map-view" />
 }

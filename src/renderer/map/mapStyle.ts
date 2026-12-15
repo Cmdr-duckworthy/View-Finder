@@ -312,3 +312,69 @@ export function setSatelliteVisible(map: MapLibreMap, visible: boolean): void {
     }
   }
 }
+
+// 3D view: MapLibre terrain from the same free Terrarium tiles core/
+// samples for elevation (core/elevation/terrainTiles.ts - the renderer
+// doesn't import core/, so the URL is repeated here), plus hillshade and
+// building extrusions from the base style's own building heights. Added
+// on first use only, so nobody who never turns 3D on downloads the DEM.
+const TERRAIN_SOURCE_ID = 'vf-terrain'
+const TERRAIN_TILE_URL = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'
+const HILLSHADE_LAYER_ID = 'vf-hillshade'
+const BUILDINGS_3D_LAYER_ID = 'vf-buildings-3d'
+const TERRAIN_EXAGGERATION = 1.3
+const PITCH_3D = 60
+
+function add3dLayers(map: MapLibreMap): void {
+  map.addSource(TERRAIN_SOURCE_ID, {
+    type: 'raster-dem',
+    tiles: [TERRAIN_TILE_URL],
+    tileSize: 256,
+    encoding: 'terrarium',
+    maxzoom: 13,
+    attribution: 'Terrain: Mapzen, AWS Open Data'
+  })
+  const layers = map.getStyle()?.layers ?? []
+  const firstSymbolId = layers.find((l) => l.type === 'symbol')?.id
+  map.addLayer(
+    {
+      id: HILLSHADE_LAYER_ID,
+      type: 'hillshade',
+      source: TERRAIN_SOURCE_ID,
+      layout: { visibility: 'none' },
+      paint: { 'hillshade-exaggeration': 0.35 }
+    },
+    firstSymbolId
+  )
+  const building = layers.find((l) => l.type === 'fill' && l['source-layer'] === 'building')
+  if (building && building.type === 'fill') {
+    map.addLayer(
+      {
+        id: BUILDINGS_3D_LAYER_ID,
+        type: 'fill-extrusion',
+        source: building.source,
+        'source-layer': 'building',
+        minzoom: 14,
+        layout: { visibility: 'none' },
+        paint: {
+          // Neutral and half see-through so it reads on light and dark themes.
+          'fill-extrusion-color': '#a8a39a',
+          'fill-extrusion-opacity': 0.6,
+          'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 0],
+          'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0]
+        }
+      },
+      firstSymbolId
+    )
+  }
+}
+
+export function set3dView(map: MapLibreMap, on: boolean): void {
+  if (on && !map.getSource(TERRAIN_SOURCE_ID)) add3dLayers(map)
+  if (!map.getSource(TERRAIN_SOURCE_ID)) return
+  map.setTerrain(on ? { source: TERRAIN_SOURCE_ID, exaggeration: TERRAIN_EXAGGERATION } : null)
+  for (const id of [HILLSHADE_LAYER_ID, BUILDINGS_3D_LAYER_ID]) {
+    if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none')
+  }
+  map.easeTo({ pitch: on ? PITCH_3D : 0, duration: 600 })
+}
