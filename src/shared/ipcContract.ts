@@ -44,6 +44,32 @@ export interface Gate {
   closed: boolean
 }
 
+// A notable structure or landform - see core/osm/landmarkQueries.ts.
+export type LandmarkKind =
+  | 'tower'
+  | 'lighthouse'
+  | 'bridge'
+  | 'castle'
+  | 'monument'
+  | 'building'
+  | 'attraction'
+  | 'volcano'
+  | 'cliff'
+  | 'rock'
+  | 'arch'
+  | 'waterfall'
+  | 'gorge'
+
+export interface Landmark {
+  id: string
+  name: string
+  lat: number
+  lng: number
+  kind: LandmarkKind
+  heightMeters: number
+  heightEstimated: boolean
+}
+
 export type AppPlatform = 'win32' | 'darwin' | 'linux' | 'web'
 
 export interface AppInfo {
@@ -102,6 +128,7 @@ export interface ViewFinderApi {
   getViewpoints: (bbox: BBox, onProgress?: (progress: ViewpointsProgress) => void) => Promise<Viewpoint[]>
   getExcludedLand: (bbox: BBox) => Promise<ExcludedLandArea[]>
   getGates: (bbox: BBox) => Promise<Gate[]>
+  getLandmarks: (bbox: BBox) => Promise<Landmark[]>
   getRoute: (from: LatLng, to: LatLng) => Promise<RouteResult>
   searchPlaces: (query: string) => Promise<PlaceResult[]>
 }

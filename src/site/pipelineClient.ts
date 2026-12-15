@@ -2,7 +2,7 @@ import type { BBox, ViewFinderApi, ViewpointsProgress } from '@shared/ipcContrac
 import { readStoredTier, storeTier } from './deviceCapability'
 import type { PipelineRequest, PipelineResponse } from './pipelineProtocol'
 
-type PipelineApi = Pick<ViewFinderApi, 'getViewpoints' | 'getExcludedLand' | 'getGates'>
+type PipelineApi = Pick<ViewFinderApi, 'getViewpoints' | 'getExcludedLand' | 'getGates' | 'getLandmarks'>
 
 interface Pending {
   resolve: (value: unknown) => void
@@ -58,7 +58,7 @@ export function createPipelineClient(): PipelineApi | null {
   const send = (message: PipelineRequest): void => worker.postMessage(message)
   send({ type: 'init', storedTier: readStoredTier() })
 
-  function call<T>(type: 'getViewpoints' | 'getExcludedLand' | 'getGates', bbox: BBox, onProgress?: (p: ViewpointsProgress) => void): Promise<T> {
+  function call<T>(type: 'getViewpoints' | 'getExcludedLand' | 'getGates' | 'getLandmarks', bbox: BBox, onProgress?: (p: ViewpointsProgress) => void): Promise<T> {
     const id = nextId++
     return new Promise<T>((resolve, reject) => {
       pending.set(id, { resolve: resolve as (value: unknown) => void, reject, onProgress })
@@ -70,6 +70,7 @@ export function createPipelineClient(): PipelineApi | null {
   return {
     getViewpoints: (bbox, onProgress) => call('getViewpoints', bbox, onProgress),
     getExcludedLand: (bbox) => call('getExcludedLand', bbox),
-    getGates: (bbox) => call('getGates', bbox)
+    getGates: (bbox) => call('getGates', bbox),
+    getLandmarks: (bbox) => call('getLandmarks', bbox)
   }
 }
