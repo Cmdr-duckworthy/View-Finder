@@ -12,6 +12,8 @@ const LAYER_ID = 'landmarks'
 // One Overpass query covers the view; below this it would cover a region.
 const MIN_ZOOM = 10
 const DEBOUNCE_MS = 1000
+const RETRY_DELAY_MS = 5000
+const MAX_RETRIES = 2
 const ICON_PIXEL_RATIO = 2
 
 const LANDFORMS = new Set<LandmarkKind>(['volcano', 'cliff', 'rock', 'arch', 'waterfall', 'gorge'])
@@ -151,7 +153,9 @@ export function LandmarkLayer(): null {
 
     let debounce: ReturnType<typeof setTimeout> | undefined
     let latest = 0
-    const fetchForView = (): void => {
+    // Overpass is often busy right after a pan (viewpoint tiles go first), so a
+    // failed fetch for the same view is retried a couple of times.
+    const fetchForView = (attempt = 0): void => {
       if (map.getZoom() < MIN_ZOOM || !window.viewFinderAPI?.getLandmarks) return
       const b = map.getBounds()
       const request = ++latest
@@ -160,11 +164,16 @@ export function LandmarkLayer(): null {
         .then((found) => {
           if (request === latest) useViewFinderStore.getState().setLandmarks(found)
         })
-        .catch((error: unknown) => console.warn('[LandmarkLayer] getLandmarks failed', error))
+        .catch((error: unknown) => {
+          console.warn('[LandmarkLayer] getLandmarks failed', error)
+          if (request !== latest || attempt >= MAX_RETRIES) return
+          clearTimeout(debounce)
+          debounce = setTimeout(() => fetchForView(attempt + 1), RETRY_DELAY_MS)
+        })
     }
     const onMoveEnd = (): void => {
       clearTimeout(debounce)
-      debounce = setTimeout(fetchForView, DEBOUNCE_MS)
+      debounce = setTimeout(() => fetchForView(), DEBOUNCE_MS)
     }
     fetchForView()
     map.on('moveend', onMoveEnd)
