@@ -4,6 +4,7 @@ import type { GeoJSONSource, Map as MapLibreMap, MapLayerMouseEvent } from 'mapl
 import { useViewFinderStore } from '../state/store'
 import { LANDMARK_COLORS } from '../themes'
 import { escapeHtml } from '../utils/html'
+import { baseTextFont } from './mapStyle'
 import type { Landmark, LandmarkKind } from '@shared/ipcContract'
 
 const SOURCE_ID = 'landmarks'
@@ -116,6 +117,7 @@ export function LandmarkLayer(): null {
         'icon-size': 1.2,
         'text-field': ['step', ['zoom'], '', 13, ['get', 'name']],
         'text-size': 12,
+        ...(baseTextFont(map) ? { 'text-font': baseTextFont(map) } : {}),
         'text-offset': [0, 1.3],
         'text-anchor': 'top',
         'text-optional': true

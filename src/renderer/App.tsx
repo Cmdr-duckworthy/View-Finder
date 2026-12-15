@@ -4,6 +4,7 @@ import { ViewpointLayer } from './map/ViewpointLayer'
 import { PrivateLandLayer } from './map/PrivateLandLayer'
 import { GateLayer } from './map/GateLayer'
 import { LandmarkLayer } from './map/LandmarkLayer'
+import { ShotOverlay } from './map/ShotOverlay'
 import { LocationLayer } from './map/LocationLayer'
 import { RouteLayer } from './map/RouteLayer'
 import { Sidebar } from './panels/Sidebar'
@@ -59,6 +60,7 @@ export function App(): React.JSX.Element {
       <GateLayer />
       <LandmarkLayer />
       <ViewpointLayer />
+      <ShotOverlay />
       <LocationLayer />
       <Sidebar />
       <GlassRefraction />

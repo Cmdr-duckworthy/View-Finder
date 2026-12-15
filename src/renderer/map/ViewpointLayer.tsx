@@ -6,6 +6,7 @@ import { CATEGORY_LABEL, formatCoordinates } from './categoryStyle'
 import { CATEGORY_COLORS } from '../themes'
 import { buildMapsAppLinks } from '../utils/mapLinks'
 import { escapeHtml } from '../utils/html'
+import { goldenHours, lightingFor } from '../utils/sun'
 import { describeSunset, fetchConditions, formatClock, type Conditions } from '../utils/conditions'
 import type { Viewpoint, ViewpointCategory } from '@shared/ipcContract'
 
@@ -195,7 +196,14 @@ export const compassName = (deg: number): string => COMPASS[Math.round(deg / 45)
 function shotHtml(vp: Viewpoint): string {
   if (!vp.shot) return ''
   const s = vp.shot
-  return `<div class="vf-popup__elevation">Face ${compassName(s.bearingDeg)} (${Math.round(s.bearingDeg)}°) toward ${escapeHtml(s.subjectName)} · ${Math.round(s.visibleFraction * 100)}% in view</div>`
+  const hours = goldenHours(new Date(), vp.lat, vp.lng)
+  const clock = (d: Date): string => d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+  const light = (['morning', 'evening'] as const)
+    .map((k) => hours[k] && `${k === 'morning' ? 'Morning' : 'Evening'} golden hour ${clock(hours[k].start)}: ${lightingFor(hours[k].azimuthDeg, s.bearingDeg)}`)
+    .filter(Boolean)
+    .map((t) => `<div>${t}</div>`)
+    .join('')
+  return `<div class="vf-popup__elevation">Face ${compassName(s.bearingDeg)} (${Math.round(s.bearingDeg)}°) toward ${escapeHtml(s.subjectName)} · ${Math.round(s.visibleFraction * 100)}% in view</div><div class="vf-popup__note">${light}</div>`
 }
 
 function buildPopupHtml(vp: Viewpoint, saved: boolean): string {
@@ -285,6 +293,7 @@ export function ViewpointLayer(): null {
 
         e.originalEvent.stopPropagation()
         droppedPopupRef.current?.remove()
+        if (vp.shot) useViewFinderStore.getState().setFocusedShotId(vp.id)
         openSpotPopup(map, vp)
       })
     }

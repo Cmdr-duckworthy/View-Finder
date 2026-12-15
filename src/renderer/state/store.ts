@@ -89,6 +89,9 @@ interface ViewFinderStore {
   setPhotographerMode: (on: boolean) => void
   shotTarget: Landmark | null
   setShotTarget: (landmark: Landmark | null) => void
+  // The photo spot whose view cone and sun directions are drawn boldest.
+  focusedShotId: string | null
+  setFocusedShotId: (id: string | null) => void
   showLandmarks: boolean
   toggleShowLandmarks: () => void
 
@@ -299,7 +302,9 @@ export const useViewFinderStore = create<ViewFinderStore>((set) => ({
       viewpointsRefreshNonce: photographerMode ? s.viewpointsRefreshNonce : s.viewpointsRefreshNonce + 1
     })),
   shotTarget: null,
-  setShotTarget: (shotTarget) => set({ shotTarget, photographerMode: true }),
+  setShotTarget: (shotTarget) => set({ shotTarget, photographerMode: true, focusedShotId: null }),
+  focusedShotId: null,
+  setFocusedShotId: (focusedShotId) => set({ focusedShotId }),
   showLandmarks: true,
   toggleShowLandmarks: () => set((s) => ({ showLandmarks: !s.showLandmarks })),
 
