@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { useViewFinderStore } from '../state/store'
 import { THEMES } from '../themes'
 import { VersionBadge } from '../VersionBadge'
+import { CameraSettings } from './CameraSettings'
 
-// Theme picker behind the gear button next to the search field.
+// Theme picker and camera profile behind the gear button next to the search field.
 export function SettingsMenu(): React.JSX.Element {
   const theme = useViewFinderStore((s) => s.theme)
   const setTheme = useViewFinderStore((s) => s.setTheme)
@@ -61,6 +62,7 @@ export function SettingsMenu(): React.JSX.Element {
             </span>
           </label>
         ))}
+        <CameraSettings />
         <VersionBadge />
       </fieldset>
     </details>
