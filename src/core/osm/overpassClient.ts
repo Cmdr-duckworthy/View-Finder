@@ -29,7 +29,10 @@ const FALLBACK_OVERPASS_ENDPOINT = 'https://overpass.kumi.systems/api/interprete
 // completes (e.g. a firewall silently drops the packets instead of
 // rejecting the connection). Without a client-side timeout that hangs the
 // request forever with no error, which looks identical to "still loading"
-// from the UI. This bounds it explicitly.
+// from the UI. This bounds it explicitly. The clock starts once a request
+// gets an endpoint slot (see EndpointGate), not while it waits in the queue:
+// otherwise a query queued behind a new area's viewpoint tiles timed out
+// before it was ever sent (landmarks never loaded in a fresh area).
 const REQUEST_TIMEOUT_MS = 20_000
 
 // A single round already races every configured endpoint in parallel (see
@@ -104,10 +107,10 @@ class EndpointGate {
   private active = 0
   private readonly queue: (() => void)[] = []
 
-  async run<T>(fn: () => Promise<T>, signal: AbortSignal): Promise<T> {
+  async run<T>(fn: () => Promise<T>, signal?: AbortSignal): Promise<T> {
     await this.acquire()
     try {
-      if (signal.aborted) throw new DOMException('Superseded by a newer viewport request', 'AbortError')
+      if (signal?.aborted) throw new DOMException('Superseded by a newer viewport request', 'AbortError')
       return await fn()
     } finally {
       this.release()
@@ -152,9 +155,12 @@ async function attemptEndpoint(
   endpoint: string,
   query: string,
   fetchImpl: FetchLike,
-  signal: AbortSignal
+  supersededSignal: AbortSignal | undefined,
+  timeoutMs: number
 ): Promise<OverpassResponse> {
   return gateFor(endpoint).run(async () => {
+    const timeoutSignal = AbortSignal.timeout(timeoutMs)
+    const signal = supersededSignal ? AbortSignal.any([timeoutSignal, supersededSignal]) : timeoutSignal
     const response = await fetchImpl(endpoint, {
       method: 'POST',
       headers: {
@@ -192,12 +198,12 @@ async function attemptEndpoint(
     // one round instead of several - see the comment on FALLBACK_OVERPASS_ENDPOINT.
     console.log(`[overpassClient] ${endpoint} answered with ${parsed.elements.length} element(s)`)
     return parsed
-  }, signal)
+  }, supersededSignal)
 }
 
 export async function queryOverpass(
   query: string,
-  options?: { endpoint?: string; fetchImpl?: FetchLike; retryDelayMs?: number; signal?: AbortSignal }
+  options?: { endpoint?: string; fetchImpl?: FetchLike; retryDelayMs?: number; signal?: AbortSignal; timeoutMs?: number }
 ): Promise<OverpassResponse> {
   const endpoints = options?.endpoint ? [options.endpoint] : [DEFAULT_OVERPASS_ENDPOINT, FALLBACK_OVERPASS_ENDPOINT]
   const fetchImpl = options?.fetchImpl ?? fetch
@@ -210,15 +216,12 @@ export async function queryOverpass(
       throw new DOMException('Superseded by a newer viewport request', 'AbortError')
     }
 
-    const timeoutSignal = AbortSignal.timeout(REQUEST_TIMEOUT_MS)
-    const signal = supersededSignal ? AbortSignal.any([timeoutSignal, supersededSignal]) : timeoutSignal
-
     try {
       // Whichever endpoint responds successfully first wins; a losing
       // endpoint (including one that's silently unreachable) just keeps
       // running in the background until its own signal fires, but nothing
       // waits on it.
-      return await Promise.any(endpoints.map((endpoint) => attemptEndpoint(endpoint, query, fetchImpl, signal)))
+      return await Promise.any(endpoints.map((endpoint) => attemptEndpoint(endpoint, query, fetchImpl, supersededSignal, options?.timeoutMs ?? REQUEST_TIMEOUT_MS)))
     } catch (error) {
       lastError = error
       if (error instanceof AggregateError) {

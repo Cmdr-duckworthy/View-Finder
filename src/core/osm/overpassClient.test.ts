@@ -138,4 +138,22 @@ describe('queryOverpass', () => {
     await Promise.all(calls)
     expect(peakActive).toBe(2)
   })
+
+  it('starts the timeout only once a queued request gets a slot', async () => {
+    // Two slow queries hold both slots for 150 ms; the third waits for one,
+    // then needs 150 ms itself. Its 200 ms timeout must not count the wait.
+    const testEndpoint = 'https://timeout-test.example/interpreter'
+    const fetchImpl = vi.fn().mockImplementation(
+      (_url: string, init?: RequestInit) =>
+        new Promise<Response>((resolve, reject) => {
+          const t = setTimeout(() => resolve(jsonResponse({ elements: [] })), 150)
+          init?.signal?.addEventListener('abort', () => {
+            clearTimeout(t)
+            reject(new DOMException('timed out', 'AbortError'))
+          })
+        })
+    )
+    const calls = [0, 1, 2].map(() => queryOverpass('query', { fetchImpl, endpoint: testEndpoint, timeoutMs: 200 }))
+    await expect(Promise.all(calls)).resolves.toHaveLength(3)
+  })
 })
