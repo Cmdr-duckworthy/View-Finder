@@ -1,6 +1,7 @@
 import { useViewFinderStore } from '../state/store'
 import { CATEGORY_LABEL, formatCoordinates } from '../map/categoryStyle'
 import { visibleCenterOffset } from '../map/mapInsets'
+import { lookFromShot } from '../map/ShotOverlay'
 import { CATEGORY_COLORS } from '../themes'
 import { DirectionsIcon } from '../icons'
 import type { Viewpoint } from '@shared/ipcContract'
@@ -27,6 +28,10 @@ export function SpotRow({ spot }: { spot: Viewpoint }): React.JSX.Element {
 
   const flyTo = (): void => {
     if (!map) return
+    if (spot.shot) {
+      useViewFinderStore.getState().setFocusedShotId(spot.id)
+      if (useViewFinderStore.getState().view3d) return lookFromShot(map, spot)
+    }
     map.flyTo({
       center: [spot.lng, spot.lat],
       zoom: Math.max(map.getZoom(), 14),

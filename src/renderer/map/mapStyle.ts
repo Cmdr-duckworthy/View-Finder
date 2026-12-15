@@ -378,3 +378,13 @@ export function set3dView(map: MapLibreMap, on: boolean): void {
   }
   map.easeTo({ pitch: on ? PITCH_3D : 0, duration: 600 })
 }
+
+// The base style's own font stack, so labels we add load glyphs that exist
+// (MapLibre's default stack isn't served by OpenFreeMap).
+export function baseTextFont(map: MapLibreMap): string[] | undefined {
+  for (const layer of map.getStyle()?.layers ?? []) {
+    const font = layer.type === 'symbol' ? layer.layout?.['text-font'] : undefined
+    if (Array.isArray(font)) return font as string[]
+  }
+  return undefined
+}
