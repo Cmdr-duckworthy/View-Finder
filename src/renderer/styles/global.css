@@ -506,6 +506,11 @@ input[type='range'] {
   color: var(--vf-accent);
 }
 
+.view3d-ctrl__button {
+  font: 700 11px/1 var(--vf-font, system-ui);
+  letter-spacing: 0.02em;
+}
+
 /* Popup card for viewpoint/peak markers, matching the app's floating-card
    visual language instead of MapLibre's default popup chrome. */
 .maplibregl-popup.vf-popup .maplibregl-popup-content {

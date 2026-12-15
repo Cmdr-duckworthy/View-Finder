@@ -114,6 +114,10 @@ interface ViewFinderStore {
   satelliteView: boolean
   toggleSatelliteView: () => void
 
+  // Tilted map with terrain and 3D buildings - see mapStyle.ts set3dView.
+  view3d: boolean
+  toggleView3d: () => void
+
   theme: ThemeName
   setTheme: (theme: ThemeName) => void
 
@@ -316,6 +320,9 @@ export const useViewFinderStore = create<ViewFinderStore>((set) => ({
 
   satelliteView: false,
   toggleSatelliteView: () => set((s) => ({ satelliteView: !s.satelliteView })),
+
+  view3d: false,
+  toggleView3d: () => set((s) => ({ view3d: !s.view3d })),
 
   theme: loadTheme(),
   setTheme: (theme) => {
