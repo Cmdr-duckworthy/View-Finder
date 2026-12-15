@@ -13,7 +13,7 @@ describe('queryOverpass', () => {
     expect(fetchImpl).toHaveBeenCalledTimes(1)
   })
 
-  it('races both endpoints and returns whichever succeeds, even if the other is unreachable', async () => {
+  it('races every endpoint and returns whichever succeeds, even if the other is unreachable', async () => {
     // Simulates the real-world case: the primary is silently unreachable
     // (its fetch never settles within the request) while the mirror
     // answers immediately - the mirror's result should win without waiting
@@ -29,7 +29,7 @@ describe('queryOverpass', () => {
 
     const result = await queryOverpass('query', { fetchImpl })
     expect(result).toEqual({ elements: [] })
-    expect(fetchImpl).toHaveBeenCalledTimes(2)
+    expect(fetchImpl).toHaveBeenCalledTimes(3)
   })
 
   it('throws once every endpoint fails, without a second retry round', async () => {
@@ -40,8 +40,8 @@ describe('queryOverpass', () => {
     const fetchImpl = vi.fn().mockResolvedValue(jsonResponse({}, { status: 500, statusText: 'Server Error' }))
 
     await expect(queryOverpass('query', { fetchImpl, retryDelayMs: 0 })).rejects.toThrow()
-    // 2 endpoints x 1 round
-    expect(fetchImpl).toHaveBeenCalledTimes(2)
+    // 3 endpoints x 1 round
+    expect(fetchImpl).toHaveBeenCalledTimes(3)
   })
 
   it('treats a 200 OK carrying a `remark` as a failure rather than a real empty result', async () => {
@@ -59,8 +59,8 @@ describe('queryOverpass', () => {
     // per-endpoint "incomplete" message is what's logged via console.warn,
     // not the top-level thrown error, so just assert it does throw.
     await expect(queryOverpass('query', { fetchImpl, retryDelayMs: 0 })).rejects.toThrow()
-    // 2 endpoints x 1 round, same as any other failed attempt
-    expect(fetchImpl).toHaveBeenCalledTimes(2)
+    // 3 endpoints x 1 round, same as any other failed attempt
+    expect(fetchImpl).toHaveBeenCalledTimes(3)
   })
 
   it('aborts immediately (without calling fetch) if the signal is already aborted', async () => {
@@ -81,16 +81,16 @@ describe('queryOverpass', () => {
     })
 
     const promise = queryOverpass('query', { fetchImpl, signal: controller.signal, retryDelayMs: 0 })
-    // Wait for both endpoint requests to genuinely be in flight before
+    // Wait for every endpoint request to genuinely be in flight before
     // aborting - otherwise this races the concurrency gate's own "already
     // superseded" pre-check (see EndpointGate.run in overpassClient.ts),
     // which can legitimately short-circuit before ever calling fetchImpl
     // if the abort happens in the same tick the request was started.
-    await vi.waitFor(() => expect(fetchImpl).toHaveBeenCalledTimes(2))
+    await vi.waitFor(() => expect(fetchImpl).toHaveBeenCalledTimes(3))
     controller.abort()
 
     await expect(promise).rejects.toThrow()
-    expect(fetchImpl).toHaveBeenCalledTimes(2)
+    expect(fetchImpl).toHaveBeenCalledTimes(3)
   })
 
   it('caps concurrent requests to the same endpoint, queuing the rest rather than firing them all at once', async () => {

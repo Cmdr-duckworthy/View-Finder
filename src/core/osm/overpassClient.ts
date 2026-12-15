@@ -24,6 +24,12 @@ export const DEFAULT_OVERPASS_ENDPOINT = 'https://overpass-api.de/api/interprete
 // than assumed from its being publicly listed somewhere.
 const FALLBACK_OVERPASS_ENDPOINT = 'https://overpass.kumi.systems/api/interpreter'
 
+// VK's public mirror (listed on the OSM wiki). Added 2026-12-15 when
+// overpass-api.de was unreachable and kumi.systems answered every query with
+// a database error. Checked against Canberra: same landmarks, peaks and
+// memorials as the main instance, so it doesn't have the osm.ch problem.
+const SECOND_FALLBACK_OVERPASS_ENDPOINT = 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'
+
 // Overpass's own [timeout:25] in the query only bounds how long the SERVER
 // spends running the query - it does nothing if the connection itself never
 // completes (e.g. a firewall silently drops the packets instead of
@@ -205,7 +211,7 @@ export async function queryOverpass(
   query: string,
   options?: { endpoint?: string; fetchImpl?: FetchLike; retryDelayMs?: number; signal?: AbortSignal; timeoutMs?: number }
 ): Promise<OverpassResponse> {
-  const endpoints = options?.endpoint ? [options.endpoint] : [DEFAULT_OVERPASS_ENDPOINT, FALLBACK_OVERPASS_ENDPOINT]
+  const endpoints = options?.endpoint ? [options.endpoint] : [DEFAULT_OVERPASS_ENDPOINT, FALLBACK_OVERPASS_ENDPOINT, SECOND_FALLBACK_OVERPASS_ENDPOINT]
   const fetchImpl = options?.fetchImpl ?? fetch
   const retryDelayMs = options?.retryDelayMs ?? RETRY_DELAY_MS
   const supersededSignal = options?.signal
