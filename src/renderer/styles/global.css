@@ -2065,6 +2065,13 @@ input[type='range'] {
   border-bottom: 1px solid var(--vf-divider);
 }
 
+/* Liquid-glass lens rim (GlassRefraction.tsx, Chromium only). The SVG
+   filter carries the theme's blur itself, because Chromium drops its
+   displacement map when url() is chained with blur(). */
+[data-vf-lens] {
+  --vf-blur: var(--vf-lens);
+}
+
 /* Reduced motion: respect user preference */
 @media (prefers-reduced-motion: reduce) {
   * {
@@ -2079,7 +2086,8 @@ input[type='range'] {
    prefers-reduced-transparency (webkit.org/b/175497), so on an iPhone only
    Increase Contrast reaches this. */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  :root:root:root {
+  :root:root:root,
+  :root:root:root [data-vf-lens] {
     --vf-blur: none;
   }
 
