@@ -87,7 +87,7 @@ export type FetchLike = (input: string, init?: RequestInit) => Promise<Response>
 // asks clients to identify themselves via User-Agent; a missing/generic one
 // (or a missing Accept header) has been observed to get a 406 Not
 // Acceptable from the public instance's front end.
-const USER_AGENT = 'ViewFinder/1.0 (+https://github.com/s1xinch/view-finder)'
+const USER_AGENT = 'ViewFinder/1.0 (+https://github.com/Cmdr-duckworthy/view-finder)'
 
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms))

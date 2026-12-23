@@ -12,9 +12,9 @@ road-reachability.
 
 ## Source
 
-- [GitHub repository](https://github.com/S1xinch/View-Finder): source code, issues, and the
+- [GitHub repository](https://github.com/Cmdr-duckworthy/View-Finder): source code, issues, and the
   desktop app releases.
-- [Releases](https://github.com/S1xinch/View-Finder/releases/latest): downloadable Windows and
+- [Releases](https://github.com/Cmdr-duckworthy/View-Finder/releases/latest): downloadable Windows and
   macOS desktop installers.
 
 ## Notes for automated crawlers

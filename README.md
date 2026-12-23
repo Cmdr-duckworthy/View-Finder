@@ -4,7 +4,7 @@ Find scenic, car-reachable high-elevation spots by combining terrain data with
 OpenStreetMap — a desktop app for Windows and Mac, and a website that works on
 mobile too.
 
-**Try it now, no install:** https://s1xinch.github.io/View-Finder/
+**Try it now, no install:** https://cmdr-duckworthy.github.io/View-Finder/
 
 It surfaces "cool spots to drive to" by combining:
 - Curated viewpoints already tagged in OpenStreetMap (`tourism=viewpoint`, `natural=peak`, ...)
@@ -22,8 +22,8 @@ for driving directions, and Esri World Imagery for the satellite layer.
 
 ## Download
 
-Grab an installer for your platform from the [latest release](https://github.com/S1xinch/View-Finder/releases/latest) -
-or just use [the website](https://s1xinch.github.io/View-Finder/), no install needed.
+Grab an installer for your platform from the [latest release](https://github.com/Cmdr-duckworthy/View-Finder/releases/latest) -
+or just use [the website](https://cmdr-duckworthy.github.io/View-Finder/), no install needed.
 
 Neither installer is code-signed (that needs a paid developer account on both
 platforms, which would break the "this app costs nothing" goal), so your OS

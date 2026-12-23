@@ -19,7 +19,7 @@ export type FetchLike = (input: string, init?: RequestInit) => Promise<Response>
 // browser - it's silently dropped there instead, same as
 // overpassClient.ts's own User-Agent, and just as harmless since Referer
 // covers the browser case).
-const USER_AGENT = 'ViewFinder/1.0 (+https://github.com/s1xinch/view-finder)'
+const USER_AGENT = 'ViewFinder/1.0 (+https://github.com/Cmdr-duckworthy/view-finder)'
 
 interface NominatimResult {
   place_id: number

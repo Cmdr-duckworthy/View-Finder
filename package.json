@@ -3,7 +3,7 @@
   "version": "1.3.1",
   "description": "Find scenic, car-reachable high-elevation spots by combining terrain data with OpenStreetMap.",
   "main": "./out/main/index.js",
-  "author": "s1xinch",
+  "author": "Cmdr-duckworthy",
   "license": "MIT",
   "private": true,
   "type": "module",

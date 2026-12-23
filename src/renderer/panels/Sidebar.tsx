@@ -162,23 +162,23 @@ export function Sidebar(): React.JSX.Element {
       )}
 
       <footer className="sidebar__footer">
-        <a href="https://github.com/S1xinch/View-Finder" target="_blank" rel="noopener noreferrer">
+        <a href="https://github.com/Cmdr-duckworthy/View-Finder" target="_blank" rel="noopener noreferrer">
           GitHub
         </a>
         <span aria-hidden="true">·</span>
-        <a href="https://github.com/S1xinch/View-Finder/releases/latest" target="_blank" rel="noopener noreferrer">
+        <a href="https://github.com/Cmdr-duckworthy/View-Finder/releases/latest" target="_blank" rel="noopener noreferrer">
           Download desktop app
         </a>
         <span aria-hidden="true">·</span>
-        <a href="https://github.com/S1xinch/View-Finder#troubleshooting" target="_blank" rel="noopener noreferrer">
+        <a href="https://github.com/Cmdr-duckworthy/View-Finder#troubleshooting" target="_blank" rel="noopener noreferrer">
           Troubleshooting
         </a>
         <span aria-hidden="true">·</span>
-        <a href="https://s1xinch.github.io/View-Finder/privacy.html" target="_blank" rel="noopener noreferrer">
+        <a href="https://cmdr-duckworthy.github.io/View-Finder/privacy.html" target="_blank" rel="noopener noreferrer">
           Privacy
         </a>
         <span aria-hidden="true">·</span>
-        <a href="https://s1xinch.github.io/View-Finder/terms.html" target="_blank" rel="noopener noreferrer">
+        <a href="https://cmdr-duckworthy.github.io/View-Finder/terms.html" target="_blank" rel="noopener noreferrer">
           Terms
         </a>
       </footer>
